@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,14 +32,16 @@ builder.Services.AddCors(option =>
     option.AddPolicy("allowAngular", policy =>
     {
         // policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod().AllowCredentials();
-        policy.WithOrigins("https://rahulkumar0509.github.io/MessagingUI").AllowAnyHeader().AllowAnyMethod().AllowCredentials();
+        policy.WithOrigins("https://rahulkumar0509.github.io").AllowAnyHeader().AllowAnyMethod().AllowCredentials();
         policy.WithOrigins("http://localhost:4200").AllowAnyHeader().AllowAnyMethod().AllowCredentials();
     });
 });
-// 
+ 
 builder.Services.AddSignalR(options => {
     options.EnableDetailedErrors = true;
 });
+
+builder.Services.AddHealthChecks().AddCheck("self", ()=> HealthCheckResult.Healthy());
 
 builder.Services.AddSingleton<IUserIdProvider, EmailAsUserIdProvider>();
 
@@ -87,6 +90,7 @@ var app = builder.Build();
 app.UseHttpsRedirection();
 app.UseCors("allowAngular");
 app.MapControllers();
+app.MapHealthChecks("/health");
 app.MapHub<ChatHub>("/chat");
 app.UseAuthentication();
 app.UseAuthorization();

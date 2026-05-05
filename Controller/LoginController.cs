@@ -20,11 +20,11 @@ namespace Controller
         
         [AllowAnonymous]
         [HttpGet("login")]
-        public async Task<IActionResult> Login(string Email, string Password)
+        public async Task<IActionResult> Login(string Email)
         {
             try
             {
-                var result = await _loginService.LoginUser(Email, Password);
+                var result = await _loginService.VerifyUser(Email);
                 if(result != null)
                 {
                     var accessToken = _tokenService.GenerateAccessToken(Email);
@@ -54,6 +54,24 @@ namespace Controller
             } catch(Exception ex)
             {
                 return StatusCode(500, "Internal server error: " + ex.Message);
+            }
+        }
+
+        [HttpGet("verify/email")]
+        public async Task<IActionResult> VerifyEmail(string Email)
+        {
+            try
+            {
+                var result = await _loginService.VerifyUser(Email);
+                if(result != null)
+                {
+                    return Ok("User found!");
+                }
+                return StatusCode(404, "User not found!");
+            }
+            catch(Exception ex)
+            {
+                return StatusCode(500, ex.Message);
             }
         }
     }

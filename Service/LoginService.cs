@@ -10,9 +10,9 @@ public class LoginService
         _messagingDb = messagingDb;
     }
 
-    public async Task<User?> LoginUser(string Email, string Password)
+    public async Task<User?> VerifyUser(string Email)
     {
-        return await _messagingDb.Users.FirstOrDefaultAsync<User>(u => u.Email == Email);
+        return await _messagingDb.Users.FirstOrDefaultAsync<User>(u => u.Email.ToLower() == Email.ToLower());
     }
 
     public async Task<string> Adduser(User user)
@@ -21,4 +21,5 @@ public class LoginService
         await _messagingDb.SaveChangesAsync();
         return result.Entity.Email;
     }
+
 }
