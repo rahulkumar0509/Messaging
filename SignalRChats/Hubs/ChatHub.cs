@@ -16,7 +16,7 @@ namespace SignalRChats.Hubs
 
         public override async Task OnConnectedAsync()
         {
-            var UserEmail = Context.User?.FindFirst("email")?.Value;
+            var UserEmail = Context.User?.FindFirst("email")?.Value.ToLower();
             if (!String.IsNullOrEmpty(UserEmail))
             {
                 await _distributedCache.SetStringAsync(UserEmail, Context.ConnectionId);
@@ -31,10 +31,10 @@ namespace SignalRChats.Hubs
         
         public async Task SendPrivateMessage(string ReceiverId, string senderId, string Message)
         {
-            var connectionId = await _distributedCache.GetStringAsync(ReceiverId);
+            var connectionId = await _distributedCache.GetStringAsync(ReceiverId.ToLower());
             if (connectionId != null)
             {
-                await Clients.Client(connectionId).SendAsync("ReceivePrivateMessage", senderId, Message);
+                await Clients.Client(connectionId).SendAsync("ReceivePrivateMessage", senderId.ToLower(), Message);
             }
         }
     }

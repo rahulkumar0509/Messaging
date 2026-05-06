@@ -22,4 +22,9 @@ public class LoginService
         return result.Entity.Email;
     }
 
+    public IEnumerable<User> GetAllusers()
+    {
+        return _messagingDb.Users;
+    }
+
 }

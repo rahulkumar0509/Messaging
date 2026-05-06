@@ -27,7 +27,7 @@ namespace Controller
                 var result = await _loginService.VerifyUser(Email);
                 if(result != null)
                 {
-                    var accessToken = _tokenService.GenerateAccessToken(Email);
+                    var accessToken = _tokenService.GenerateAccessToken(Email.ToLower());
                     var response = new LoginResponseDto { AccessToken = accessToken, UserName = Email};
                     return Ok(response);
                 }
@@ -54,6 +54,23 @@ namespace Controller
             } catch(Exception ex)
             {
                 return StatusCode(500, "Internal server error: " + ex.Message);
+            }
+        }
+        [HttpGet("users")]
+        public async Task<IActionResult> GetAllUsers()
+        {
+            try
+            {
+                var result = _loginService.GetAllusers();
+                if(result != null)
+                {
+                    return Ok(result);
+                }
+                return StatusCode(404, "User not found!");
+            }
+            catch(Exception ex)
+            {
+                return StatusCode(500, ex.Message);
             }
         }
 
